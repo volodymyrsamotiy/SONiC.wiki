@@ -116,9 +116,8 @@ No changes required.
 ## 4.1 Set ECMP and LAG Hash Seed
 **TODO:** Add flow.
 ## 4.2 Get ECMP and LAG Hash Seed
-No need for Get flow because "hash_seed" value is simply returned from DB.
+No need for "Get" flow because "hash_seed" value is simply returned from DB.
 
 # 5 Open Questions
-1.	How the “hash_seed” value should be set to ConfigDB, should it be set from minigraph or in some other way?
-2.	Do we need any changes for testbed tests (add new test or modify existed tests)?
+1.	Do we need any changes for testbed tests (add new test or modify existed tests)?
 
