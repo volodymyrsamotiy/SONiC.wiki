@@ -114,7 +114,7 @@ No changes required.
 
 # 4 Flows
 ## 4.1 Set ECMP and LAG Hash Seed
-**TODO:** Add flow.
+![](https://github.com/volodymyrsamotiy/SONiC/blob/gh-pages/images/ecmp_lag_hash_seed_hld/ecmp_lag_hash_seed_flow.png)
 ## 4.2 Get ECMP and LAG Hash Seed
 No need for "Get" flow because "hash_seed" value is simply returned from DB.
 
