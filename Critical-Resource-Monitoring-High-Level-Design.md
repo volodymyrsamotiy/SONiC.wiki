@@ -192,7 +192,7 @@ New "CrmOrch" class should be implement in order to handle CRM related logic.
 
 "CrmOrch" should receive notification from redis script (which is called by SyncD CRM thred) once some threshold is exceeded and log appropriate SYSLOG message.
 
-CLI show command should be able to show currently USED and AVAILABLE number of entries, but SAI provides API to query the current AVAILABLE  entries. So, OrchAgend (appropriate agent for each resource) should track respective entries that are programmed and update appropriate counter in CountersDB.
+CLI show command should be able to show currently USED and AVAILABLE number of entries, but SAI provides API to query the current AVAILABLE  entries. So, OrchAgend (appropriate agent for each resource) should track respective entries that are programmed and update appropriate counter in "CrmOrch" cash. "CrmOrch" thread  should periodically update CountersDB from the local cache.
 ## 2.5 SyncD
 SyncD should run CRM thread which should poll AVAILABLE counters from SAI and update them in CountersDB.
 Also, CRM thread should call redis script to check whether CRM counters exceeded thresholds and send notification to OrchAgent.
@@ -277,15 +277,15 @@ Commands:
 ```
 # 3 Flows
 ## 3.1 CRM init
-TODO: add flow
+![](https://github.com/volodymyrsamotiy/SONiC/blob/gh-pages/images/crm_hld/crm_init_flow.png)
 ## 3.2 CRM monitoring
-TODO: add flow
+![](https://github.com/volodymyrsamotiy/SONiC/blob/gh-pages/images/crm_hld/crm_monitoring_flow.png)
 ## 3.3 Update CRM "currently used" counters
-TODO: add flow
+![](https://github.com/volodymyrsamotiy/SONiC/blob/gh-pages/images/crm_hld/crm_update_used_counters_flow.png)
 ## 3.4 CRM CLI config
-TODO: add flow
+![](https://github.com/volodymyrsamotiy/SONiC/blob/gh-pages/images/crm_hld/crm_cli_config_flow.png)
 ## 3.5 CRM CLI show
-TODO: add flow
+![](https://github.com/volodymyrsamotiy/SONiC/blob/gh-pages/images/crm_hld/crm_cli_show_flow.png)
 # 4 Open Questions
 1. Should we add support of CRM to the minigraph configuration?
 2. Need to clarify requirement: "suppress SYSLOG messages after printing for 10 times".
