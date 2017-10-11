@@ -285,7 +285,7 @@ Commands:
 ## 3.4 CRM CLI config
 ![](https://github.com/volodymyrsamotiy/SONiC/blob/gh-pages/images/crm_hld/crm_cli_config_flow.png)
 ## 3.5 CRM CLI show
-![](https://github.com/volodymyrsamotiy/SONiC/blob/gh-pages/images/crm_hld/crm_cli_show_flow.png)
+![](https://github.com/volodymyrsamotiy/SONiC/blob/gh-pages/images/crm_hld/crm_cli_show.png)
 # 4 Open Questions
 1. Should we add support of CRM to the minigraph configuration?
 2. Need to clarify requirement: "suppress SYSLOG messages after printing for 10 times".
