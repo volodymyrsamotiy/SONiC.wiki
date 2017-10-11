@@ -186,13 +186,13 @@ CRM_STATS_ID_LIST              = 1*64VCHAR        ; list of ',' separated counte
 CRM_POLLING_INTERVAL           = 1*4DIGIT         ; CRM polling interval
 ```
 ## 2.4 Orchestration Agent
-New "CrmOrch" class should be implement in order to handle CRM related logic.
+New "CrmOrch" class should be implemented in order to handle CRM related logic.
 
 "CrmOrch" should register all CRM AVAILABLE counters to CRM_DB in order to let SyncD know what should be polled from the SAI.
 
 "CrmOrch" should receive notification from redis script (which is called by SyncD CRM thred) once some threshold is exceeded and log appropriate SYSLOG message.
 
-CLI show command should be able to show currently USED and AVAILABLE number of entries, but SAI provides API to query the current AVAILABLE  entries. So, OrchAgend (appropriate agent for each resource) should track respective entries that are programmed and update appropriate counter in "CrmOrch" cash. "CrmOrch" thread  should periodically update CountersDB from the local cache.
+CLI show command should be able to display currently USED and AVAILABLE number of entries, but SAI provides API to query the current AVAILABLE  entries. So, OrchAgent (appropriate agent for each resource) should track respective entries that are programmed and update appropriate counter in "CrmOrch" cache. "CrmOrch" thread  should periodically update CountersDB from the local cache.
 ## 2.5 SyncD
 SyncD should run CRM thread which should poll AVAILABLE counters from SAI and update them in CountersDB.
 Also, CRM thread should call redis script to check whether CRM counters exceeded thresholds and send notification to OrchAgent.
@@ -208,7 +208,7 @@ Shown below table represents all the SAI attributes which should be used to get 
 | IPv4 neighbors           | SAI_SWITCH_ATTR_AVAILABLE_IPV4_NEIGHBOR_ENTRY         |
 | IPv6 neighbors           | SAI_SWITCH_ATTR_AVAILABLE_IPV6_NEIGHBOR_ENTRY         |
 | Next-hop group members   | SAI_SWITCH_ATTR_AVAILABLE_NEXT_HOP_GROUP_MEMBER_ENTRY |
-| Next-hop group objects   |                                                       |
+| Next-hop group objects   | SAI_SWITCH_ATTR_AVAILABLE_NEXT_HOP_GROUP_ENTRY        |
 | ACL tables               | SAI_SWITCH_ATTR_AVAILABLE_ACL_TABLE                   |
 | ACL groups               | SAI_SWITCH_ATTR_AVAILABLE_ACL_TABLE_GROUP             |
 | ACL entries              | SAI_ACL_TABLE_GROUP_MEMBER_ATTR_AVAILABLE_ACL_ENTRY   |
