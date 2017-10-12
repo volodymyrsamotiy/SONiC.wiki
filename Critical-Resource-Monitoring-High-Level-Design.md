@@ -13,22 +13,35 @@
 
   * [Definitions/Abbreviation](#definitionsabbreviation)
  
-  * [1 Subsystem Requirements Overview](#2-subsystem-requirements-overview)
-    * [1.1 Functional requirements](#21-functional-requirements)
+  * [1 Subsystem Requirements Overview](#1-subsystem-requirements-overview)
+    * [1.1 Functional requirements](#11-functional-requirements)
+      * [1.1.1 Resources to be monitored](#111-resources-to-be-monitored)
+	  * [1.1.2 Monitoring process requirements](#112-monitoring-process-requirements)
+	* [1.2 CLI requirements](#12-cli-requirements)
 
-  * [2 Modules Design](#3-modules-design)
-    * [2.1 Modules that needs to be updated](#31-modules-that-needs-to-be-updated)
-      * [2.1.1 Swssconfig](#311-swssconfig)
-      * [2.1.2 App DB](#312-app-db)
-      * [2.1.3 SWSS](#313-swss)
-        * [2.1.3.1 Orchestration Agent](#3131-orchestration-agent)
-      * [2.1.4 SAI Redis](#314-sai-redis)
-      * [2.1.5 SAI DB](#315-sai-db)
-      * [2.1.6 Syncd](#316-syncd)
-      * [2.1.7 SAI](#317-sai)
+  * [2 Modules Design](#2-modules-design)
+    * [2.1 Config DB](#21-config-db)
+      * [2.1.1 CRM Table](#211-crm-table)
+    * [2.2 Counters DB](#22-counters-db)
+      * [2.2.1 CRM_STATS Table](#221-crm_stats_table)
+      * [2.2.2 CRM_ACL_GROUP_STATS](#222-crm_acl_group_stats)
+    * [2.3 CRM DB](#23-crm-db)
+    * [2.4 Orchestration Agent](#24-orchestration-agent)
+    * [2.5 SyncD](#25-syncd)
+    * [2.6 SAI](#26-sai)
+	* [2.7 CLI](#27-cli)
+	  * [2.7.1 CRM utility interface](#271-crm-utility-interface)
+	    * [2.7.1.1 CRM utility config syntax](#2711-crm-utility-config-syntax)
+		* [2.7.1.2 CRM utility show syntax](#2712-crm-utility-show-syntax)
+      * [2.7.2 Config CLI command](#272-config_cli_command)
+	  * [2.7.3 Show CLI command](#273-show_cli_command)
 
   * [3 Flows](#3-flows)
     * [3.1 CRM init](#31-crm-init)
+	* [3.2 CRM monitoring](#32-crm-monitoring)
+	* [3.3 Update CRM "currently used" counters](#33-update-crm-"currently-used"-counters)
+	* [3.4 CRM CLI config](#34-crm-cli-config)
+	* [3.5 CRM CLI show](#35-crm-cli-show)
 
   * [4 Open Questions](#4-open-questions)
 
@@ -84,7 +97,7 @@ Monitoring process should periodically poll SAI counters for all required resour
 
 - User should be able to configure LOW and HIGH thresholds.
 - User should be able to configure thresholds in the following formats:
-	- percentages
+	- percentage
 	- actual used count
 	- actual free count
 - CRM feature should log "SYSLOG" message if there are any resources that exceed LOW or HIGH threshold.
@@ -110,44 +123,72 @@ Monitoring process should periodically poll SAI counters for all required resour
 # 2 Modules Design
 ## 2.1 Config DB
 ### 2.1.1 CRM Table
-New "CRM_TABLE" table should be added to ConfigDB in order to store CRM related configuration: polling interval and LOW/HIGH threshold values.
+New "CRM" table should be added to ConfigDB in order to store CRM related configuration: polling interval and LOW/HIGH threshold values.
 ```
 ; Defines schema for CRM configuration attributes
-key                                        = CRM_TABLE:CRM  ; CRM configuration
-; field                                    = value
-CRM_POLLING_INTERVAL                       = 1*4DIGIT      ; CRM polling interval
-CRM_IPV4_ROUTE_LOW_THRESHOLD               = 1*4DIGIT      ; CRM low threshold for 'ipv4 route' resource
-CRM_IPV6_ROUTE_LOW_THRESHOLD               = 1*4DIGIT      ; CRM low threshold for 'ipv6 route' resource
-CRM_IPV4_NEXTHOP_LOW_THRESHOLD             = 1*4DIGIT      ; CRM low threshold for 'ipv4 next-hop' resource
-CRM_IPV6_NEXTHOP_LOW_THRESHOLD             = 1*4DIGIT      ; CRM low threshold for 'ipv6 next-hop' resource
-CRM_IPV4_NEIGHBOR_LOW_THRESHOLD            = 1*4DIGIT      ; CRM low threshold for 'ipv4 neighbor' resource
-CRM_IPV6_NEIGHBOR_LOW_THRESHOLD            = 1*4DIGIT      ; CRM low threshold for 'ipv6 neighbor' resource
-CRM_NEXTHOP_GROUP_MEMBER_LOW_THRESHOLD     = 1*4DIGIT      ; CRM low threshold for 'next-hop group member' resource
-CRM_NEXTHOP_GROUP_OBJECT_LOW_THRESHOLD     = 1*4DIGIT      ; CRM low threshold for 'next-hop group object' resource
-CRM_ACL_TABLE_LOW_THRESHOLD                = 1*4DIGIT      ; CRM low threshold for 'acl table' resource
-CRM_ACL_GROUP_LOW_THRESHOLD                = 1*4DIGIT      ; CRM low threshold for 'acl group' resource
-CRM_ACL_ENTRY_LOW_THRESHOLD                = 1*4DIGIT      ; CRM low threshold for 'acl entry' resource
-CRM_ACL_COUNTER_LOW_THRESHOLD              = 1*4DIGIT      ; CRM low threshold for 'acl counter' resource
-CRM_FDB_ENTRY_LOW_THRESHOLD                = 1*4DIGIT      ; CRM low threshold for 'fdb entry' resource
-CRM_IPV4_ROUTE_HIGH_THRESHOLD              = 1*4DIGIT      ; CRM high threshold for 'ipv4 route' resource
-CRM_IPV6_ROUTE_HIGH_THRESHOLD              = 1*4DIGIT      ; CRM high threshold for 'ipv6 route' resource
-CRM_IPV4_NEXTHOP_HIGH_THRESHOLD            = 1*4DIGIT      ; CRM high threshold for 'ipv4 next-hop' resource
-CRM_IPV6_NEXTHOP_HIGH_THRESHOLD            = 1*4DIGIT      ; CRM high threshold for 'ipv6 next-hop' resource
-CRM_IPV4_NEIGHBOR_HIGH_THRESHOLD           = 1*4DIGIT      ; CRM high threshold for 'ipv4 neighbor' resource
-CRM_IPV6_NEIGHBOR_HIGH_THRESHOLD           = 1*4DIGIT      ; CRM high threshold for 'ipv6 neighbor' resource
-CRM_NEXTHOP_GROUP_MEMBER_HIGH_THRESHOLD    = 1*4DIGIT      ; CRM high threshold for 'next-hop group member' resource
-CRM_NEXTHOP_GROUP_OBJECT_HIGH_THRESHOLD    = 1*4DIGIT      ; CRM high threshold for 'next-hop group object' resource
-CRM_ACL_TABLE_HIGH_THRESHOLD               = 1*4DIGIT      ; CRM high threshold for 'acl table' resource
-CRM_ACL_GROUP_HIGH_THRESHOLD               = 1*4DIGIT      ; CRM high threshold for 'acl group' resource
-CRM_ACL_ENTRY_HIGH_THRESHOLD               = 1*4DIGIT      ; CRM high threshold for 'acl entry' resource
-CRM_ACL_COUNTER_HIGH_THRESHOLD             = 1*4DIGIT      ; CRM high threshold for 'acl counter' resource
-CRM_FDB_ENTRY_HIGH_THRESHOLD               = 1*4DIGIT      ; CRM high threshold for 'fdb entry' resource
+key                                            = CRM                               ; CRM configuration
+; field                                        = value
+CRM_POLLING_INTERVAL                           = 1*4DIGIT                          ; CRM polling interval
+CRM_IPV4_ROUTE_LOW_THRESHOLD                   = 1*4DIGIT                          ; CRM low threshold for 'ipv4 route' resource
+CRM_IPV4_ROUTE_LOW_THRESHOLD_TYPE              = "percentage" / "used" / "free"    ; CRM low threshold type for 'ipv4 route' resource
+CRM_IPV6_ROUTE_LOW_THRESHOLD                   = 1*4DIGIT                          ; CRM low threshold for 'ipv6 route' resource
+CRM_IPV6_ROUTE_LOW_THRESHOLD_TYPE              = "percentage" / "used" / "free"    ; CRM low threshold type for 'ipv6 route' resource
+CRM_IPV4_NEXTHOP_LOW_THRESHOLD                 = 1*4DIGIT                          ; CRM low threshold for 'ipv4 next-hop' resource
+CRM_IPV4_NEXTHOP_LOW_THRESHOLD_TYPE            = "percentage" / "used" / "free"    ; CRM low threshold type for 'ipv4 next-hop' resource
+CRM_IPV6_NEXTHOP_LOW_THRESHOLD                 = 1*4DIGIT                          ; CRM low threshold for 'ipv6 next-hop' resource
+CRM_IPV6_NEXTHOP_LOW_THRESHOLD_TYPE            = "percentage" / "used" / "free"    ; CRM low threshold type for 'ipv6 next-hop' resource
+CRM_IPV4_NEIGHBOR_LOW_THRESHOLD                = 1*4DIGIT                          ; CRM low threshold for 'ipv4 neighbor' resource
+CRM_IPV4_NEIGHBOR_LOW_THRESHOLD_TYPE           = "percentage" / "used" / "free"    ; CRM low threshold type for 'ipv4 neighbor' resource
+CRM_IPV6_NEIGHBOR_LOW_THRESHOLD                = 1*4DIGIT                          ; CRM low threshold for 'ipv6 neighbor' resource
+CRM_IPV6_NEIGHBOR_LOW_THRESHOLD_TYPE           = "percentage" / "used" / "free"    ; CRM low threshold type for 'ipv6 neighbor' resource
+CRM_NEXTHOP_GROUP_MEMBER_LOW_THRESHOLD         = 1*4DIGIT                          ; CRM low threshold for 'next-hop group member' resource
+CRM_NEXTHOP_GROUP_MEMBER_LOW_THRESHOLD_TYPE    = "percentage" / "used" / "free"    ; CRM low threshold type for 'next-hop group member' resource
+CRM_NEXTHOP_GROUP_OBJECT_LOW_THRESHOLD         = 1*4DIGIT                          ; CRM low threshold for 'next-hop group object' resource
+CRM_NEXTHOP_GROUP_OBJECT_LOW_THRESHOLD_TYPE    = "percentage" / "used" / "free"    ; CRM low threshold type for 'next-hop group object' resource
+CRM_ACL_TABLE_LOW_THRESHOLD                    = 1*4DIGIT                          ; CRM low threshold for 'acl table' resource
+CRM_ACL_TABLE_LOW_THRESHOLD_TYPE               = "percentage" / "used" / "free"    ; CRM low threshold type for 'acl table' resource
+CRM_ACL_GROUP_LOW_THRESHOLD                    = 1*4DIGIT                          ; CRM low threshold for 'acl group' resource
+CRM_ACL_GROUP_LOW_THRESHOLD_TYPE               = "percentage" / "used" / "free"    ; CRM low threshold type for 'acl group' resource
+CRM_ACL_ENTRY_LOW_THRESHOLD                    = 1*4DIGIT                          ; CRM low threshold for 'acl entry' resource
+CRM_ACL_ENTRY_LOW_THRESHOLD_TYPE               = "percentage" / "used" / "free"    ; CRM low threshold type for 'acl entry' resource
+CRM_ACL_COUNTER_LOW_THRESHOLD                  = 1*4DIGIT                          ; CRM low threshold for 'acl counter' resource
+CRM_ACL_COUNTER_LOW_THRESHOLD_TYPE             = "percentage" / "used" / "free"    ; CRM low threshold type for 'acl counter' resource
+CRM_FDB_ENTRY_LOW_THRESHOLD                    = 1*4DIGIT                          ; CRM low threshold for 'fdb entry' resource
+CRM_FDB_ENTRY_LOW_THRESHOLD_TYPE               = "percentage" / "used" / "free"    ; CRM low threshold type for 'fdb entry' resource
+CRM_IPV4_ROUTE_HIGH_THRESHOLD                  = 1*4DIGIT                          ; CRM high threshold for 'ipv4 route' resource
+CRM_IPV4_ROUTE_HIGH_THRESHOLD_TYPE             = "percentage" / "used" / "free"    ; CRM high threshold type for 'ipv4 route' resource
+CRM_IPV6_ROUTE_HIGH_THRESHOLD                  = 1*4DIGIT                          ; CRM high threshold for 'ipv6 route' resource
+CRM_IPV6_ROUTE_HIGH_THRESHOLD_TYPE             = "percentage" / "used" / "free"    ; CRM high threshold type for 'ipv6 route' resource
+CRM_IPV4_NEXTHOP_HIGH_THRESHOLD                = 1*4DIGIT                          ; CRM high threshold for 'ipv4 next-hop' resource
+CRM_IPV4_NEXTHOP_HIGH_THRESHOLD_TYPE           = "percentage" / "used" / "free"    ; CRM high threshold type for 'ipv4 next-hop' resource
+CRM_IPV6_NEXTHOP_HIGH_THRESHOLD                = 1*4DIGIT                          ; CRM high threshold for 'ipv6 next-hop' resource
+CRM_IPV6_NEXTHOP_HIGH_THRESHOLD_TYPE           = "percentage" / "used" / "free"    ; CRM high threshold type for 'ipv6 next-hop' resource
+CRM_IPV4_NEIGHBOR_HIGH_THRESHOLD               = 1*4DIGIT                          ; CRM high threshold for 'ipv4 neighbor' resource
+CRM_IPV4_NEIGHBOR_HIGH_THRESHOLD_TYPE          = "percentage" / "used" / "free"    ; CRM high threshold type for 'ipv4 neighbor' resource
+CRM_IPV6_NEIGHBOR_HIGH_THRESHOLD               = 1*4DIGIT                          ; CRM high threshold for 'ipv6 neighbor' resource
+CRM_IPV6_NEIGHBOR_HIGH_THRESHOLD_TYPE          = "percentage" / "used" / "free"    ; CRM high threshold type for 'ipv6 neighbor' resource
+CRM_NEXTHOP_GROUP_MEMBER_HIGH_THRESHOLD        = 1*4DIGIT                          ; CRM high threshold for 'next-hop group member' resource
+CRM_NEXTHOP_GROUP_MEMBER_HIGH_THRESHOLD_TYPE   = "percentage" / "used" / "free"    ; CRM high threshold type for 'next-hop group member' resource
+CRM_NEXTHOP_GROUP_OBJECT_HIGH_THRESHOLD        = 1*4DIGIT                          ; CRM high threshold for 'next-hop group object' resource
+CRM_NEXTHOP_GROUP_OBJECT_HIGH_THRESHOLD_TYPE   = "percentage" / "used" / "free"    ; CRM high threshold type for 'next-hop group object' resource
+CRM_ACL_TABLE_HIGH_THRESHOLD                   = 1*4DIGIT                          ; CRM high threshold for 'acl table' resource
+CRM_ACL_TABLE_HIGH_THRESHOLD_TYPE              = "percentage" / "used" / "free"    ; CRM high threshold type for 'acl table' resource
+CRM_ACL_GROUP_HIGH_THRESHOLD                   = 1*4DIGIT                          ; CRM high threshold for 'acl group' resource
+CRM_ACL_GROUP_HIGH_THRESHOLD_TYPE              = "percentage" / "used" / "free"    ; CRM high threshold type for 'acl group' resource
+CRM_ACL_ENTRY_HIGH_THRESHOLD                   = 1*4DIGIT                          ; CRM high threshold for 'acl entry' resource
+CRM_ACL_ENTRY_HIGH_THRESHOLD_TYPE              = "percentage" / "used" / "free"    ; CRM high threshold type for 'acl entry' resource
+CRM_ACL_COUNTER_HIGH_THRESHOLD                 = 1*4DIGIT                          ; CRM high threshold for 'acl counter' resource
+CRM_ACL_COUNTER_HIGH_THRESHOLD_TYPE            = "percentage" / "used" / "free"    ; CRM high threshold type for 'acl counter' resource
+CRM_FDB_ENTRY_HIGH_THRESHOLD                   = 1*4DIGIT                          ; CRM high threshold for 'fdb entry' resource
+CRM_FDB_ENTRY_HIGH_THRESHOLD_TYPE              = "percentage" / "used" / "free"    ; CRM high threshold for 'fdb entry' resource
 ```
 ## 2.2 Counters DB
-New counters should be added to Counters DB in order to represent currently used and available entries for the CRM rresources.
+Two new tables should be added to the CountersDB in order to represent currently used and available entries for the CRM resources.
+### 2.2.1 CRM_STATS Table
+This table should store all global CRM stats.
 ```
 ; Defines schema for CRM counters attributes
-key                                         = COUNTERS:CRM    ; counters entry
+key                                         = CRM_STATS       ; CRM stats entry
 ; field                                     = value
 CRM_STATS_IPV4_ROUTE_AVAILABLE              = 1*20DIGIT       ; number of available entries for 'ipv4 route' resource
 CRM_STATS_IPV6_ROUTE_AVAILABLE              = 1*20DIGIT       ; number of available entries for 'ipv6 route' resource
@@ -159,8 +200,6 @@ CRM_STATS_NEXTHOP_GROUP_MEMBER_AVAILABLE    = 1*20DIGIT       ; number of availa
 CRM_STATS_NEXTHOP_GROUP_OBJECT_AVAILABLE    = 1*20DIGIT       ; number of available entries for 'next-hop group object' resource
 CRM_STATS_ACL_TABLE_AVAILABLE               = 1*20DIGIT       ; number of available entries for 'acl table' resource
 CRM_STATS_ACL_GROUP_AVAILABLE               = 1*20DIGIT       ; number of available entries for 'acl group' resource
-CRM_STATS_ACL_ENTRY_AVAILABLE               = 1*20DIGIT       ; number of available entries for 'acl entry' resource
-CRM_STATS_ACL_COUNTER_AVAILABLE             = 1*20DIGIT       ; number of available entries for 'acl counter' resource
 CRM_STATS_FDB_ENTRY_AVAILABLE               = 1*20DIGIT       ; number of available entries for 'fdb entry' resource
 CRM_STATS_IPV4_ROUTE_AVAILABLE              = 1*20DIGIT       ; number of available entries for 'ipv4 route' resource
 CRM_STATS_IPV6_ROUTE_USED                   = 1*20DIGIT       ; number of used entries for 'ipv6 route' resource
@@ -172,9 +211,18 @@ CRM_STATS_NEXTHOP_GROUP_MEMBER_USED         = 1*20DIGIT       ; number of used e
 CRM_STATS_NEXTHOP_GROUP_OBJECT_USED         = 1*20DIGIT       ; number of used entries for 'next-hop group object' resource
 CRM_STATS_ACL_TABLE_USED                    = 1*20DIGIT       ; number of used entries for 'acl table' resource
 CRM_STATS_ACL_GROUP_USED                    = 1*20DIGIT       ; number of used entries for 'acl group' resource
-CRM_STATS_ACL_ENTRY_USED                    = 1*20DIGIT       ; number of used entries for 'acl entry' resource
-CRM_STATS_ACL_COUNTER_USED                  = 1*20DIGIT       ; number of used entries for 'acl counter' resource
 CRM_STATS_FDB_ENTRY_USED                    = 1*20DIGIT       ; number of used entries for 'fdb entry' resource
+```
+### 2.2.2 CRM_ACL_GROUP_STATS
+This table should store all "per ACL group" CRM stats .
+```
+; Defines schema for CRM counters attributes
+key                                = CRM_ACL_GROUP_STATS:OID    ; CRM ACL group stats entry
+; field                            = value
+CRM_STATS_ACL_ENTRY_AVAILABLE      = 1*20DIGIT                  ; number of available entries for 'acl entry' resource
+CRM_STATS_ACL_COUNTER_AVAILABLE    = 1*20DIGIT                  ; number of available entries for 'acl counter' resource
+CRM_STATS_ACL_ENTRY_USED           = 1*20DIGIT                  ; number of used entries for 'acl entry' resource
+CRM_STATS_ACL_COUNTER_USED         = 1*20DIGIT                  ; number of used entries for 'acl counter' resource
 ```
 ## 2.3 CRM DB
 New DB should be added in order to register CRM resources which should be polled by SyncD CRM thread.
@@ -190,7 +238,7 @@ New "CrmOrch" class should be implemented in order to handle CRM related logic.
 
 "CrmOrch" should register all CRM AVAILABLE counters to CRM_DB in order to let SyncD know what should be polled from the SAI.
 
-"CrmOrch" should receive notification from redis script (which is called by SyncD CRM thred) once some threshold is exceeded and log appropriate SYSLOG message.
+"CrmOrch" should receive notification from redis script (which is called by SyncD CRM thred) once some threshold is exceeded and log appropriate (CLEAR/EXCEEDED) SYSLOG message. Also "CrmOrch" should track number of already logged EXCEEDED messages and once it reached the pre-defined value SYSLOG messages should be suppressed. When CLEAR message is logged then counter for number of logged messages should be cleared.
 
 CLI show command should be able to display currently USED and AVAILABLE number of entries, but SAI provides API to query the current AVAILABLE  entries. So, OrchAgent (appropriate agent for each resource) should track respective entries that are programmed and update appropriate counter in "CrmOrch" cache. "CrmOrch" thread  should periodically update CountersDB from the local cache.
 ## 2.5 SyncD
@@ -237,14 +285,16 @@ Commands:
 * ```thresholds [ipv4|ipv6] neighbor [low|high] [percentage|used|count] <value>```
 * ```thresholds [ipv4|ipv6] nexthop [low|high] [percentage|used|count] <value>```
 * ```thresholds nexthop group [member|object] [low|high] [percentage|used|count] <value>```
-* ```thresholds acl [table|group|entry|counter] [low|high] [percentage|used|count] <value>```
+* ```thresholds acl [table|group] [low|high] [percentage|used|count] <value>```
+* ```thresholds acl group [entry|counter] [low|high] [percentage|used|count] <value>```
 * ```thresholds fdb [low|high] [percentage|used|count] <value>```
 #### 2.7.1.2 CRM utility show syntax
 * ```summary```
 * ```[resources|thresholds] all```
-* ```[resources|thresholds] [route|neighbor|nexthop]```
+* ```[resources|thresholds] [ipv4|ipv6] [route|neighbor|nexthop]```
 * ```[resources|thresholds] nexthop group [member|object]```
-* ```[resources|thresholds] acl [table|group|entry|counter]```
+* ```[resources|thresholds] acl [table|group]```
+* ```[resources|thresholds] acl group [entry|counter]```
 * ```[resources|thresholds] fdb```
 ### 2.7.2 Config CLI command
 Config command should be extended in order to add "crm" alias to the CRM utility.
@@ -287,7 +337,4 @@ Commands:
 ## 3.5 CRM CLI show
 ![](https://github.com/volodymyrsamotiy/SONiC/blob/gh-pages/images/crm_hld/crm_cli_show.png)
 # 4 Open Questions
-1. Should we add support of CRM to the minigraph configuration?
-2. Need to clarify requirement: "suppress SYSLOG messages after printing for 10 times".
-3. Should we reuse Flex functionality? If so we need to implement polling for different interval values.
-4. Is it possible to add resources not using OrchAgent (e.g. directly using sairedis)? How to handle it when we count USED entires in OrchAgent?
+1. Should we move all the logic to OrchAgent to avoid changes in SyncD and keep everything in one place?
