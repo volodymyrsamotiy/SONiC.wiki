@@ -249,7 +249,8 @@ Commands:
 ```
 #### 2.7.1.1 CRM utility config syntax
 * ```polling interval <value>```
-* ```thresholds all [low|high] [percentage|used|count] <value>```
+* ```thresholds all type [percentage|used|count]```
+* ```thresholds all [low|high] <value>```
 * ```thresholds [ipv4|ipv6] route type [percentage|used|count]```
 * ```thresholds [ipv4|ipv6] route [low|high] <value>```
 * ```thresholds [ipv4|ipv6] neighbor type [percentage|used|count]```
