@@ -208,15 +208,11 @@ CRM_STATS_ACL_ENTRY_USED           = 1*20DIGIT                  ; number of used
 CRM_STATS_ACL_COUNTER_USED         = 1*20DIGIT                  ; number of used entries for 'acl counter' resource
 ```
 ## 2.4 Orchestration Agent
-New "CrmOrch" class should be implemented in order to handle CRM related logic.
+New "CrmOrch" class should be implemented and it should run new CRM thread for all monitoring logic.
 
-"CrmOrch" should register all CRM AVAILABLE counters to CRM_DB in order to let SyncD know what should be polled from the SAI.
+CRM thread should check whether some threshold is exceeded and log appropriate (CLEAR/EXCEEDED) SYSLOG message. Also number of already logged EXCEEDED messages should be tracked and once it reached the pre-defined value all CRM SYSLOG messages should be suppressed. When CLEAR message is logged then counter for number of logged messages should be cleared.
 
-"CrmOrch" should receive notification from redis script (which is called by SyncD CRM thred) once some threshold is exceeded and log appropriate (CLEAR/EXCEEDED) SYSLOG message. Also "CrmOrch" should track number of already logged EXCEEDED messages and once it reached the pre-defined value SYSLOG messages should be suppressed. When CLEAR message is logged then counter for number of logged messages should be cleared.
-
-CLI show command should be able to display currently USED and AVAILABLE number of entries, but SAI provides API to query the current AVAILABLE  entries. So, OrchAgent (appropriate agent for each resource) should track respective entries that are programmed and update appropriate counter in "CrmOrch" cache. "CrmOrch" thread  should periodically update CountersDB from the local cache.
-
-SWSS should run CRM thread which should poll AVAILABLE counters from SAI and update them in CountersDB.
+CLI show command should be able to display currently USED and AVAILABLE number of entries, but SAI provides API to query the current AVAILABLE  entries. So, OrchAgent (appropriate agent for each resource) should track respective entries that are programmed and update appropriate counter in "CrmOrch" cache. Also, "CrmOrch" should provide public API in order to allow other agents update local cache and then CRM thread  should periodically update CountersDB from the cache.
 ## 2.6 SAI
 Shown below table represents all the SAI attributes which should be used to get required CRM counters.
 ###### Table 3: CRM SAI attributes
