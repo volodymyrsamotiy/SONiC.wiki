@@ -65,7 +65,6 @@ This section describes the SONiC requirements for asymmetric PFC feature.
 - When asymmetric PFC is enabled, there are following changes to standard PFC behavior:
 	- The interface should handle incoming pause frames on all priorities, not just on lossless.
 	- The interface should only generate pause frames on priorities that are configured to be lossless.
-	- PFC watchdog should account for pause frames on all priorities.
 ## 1.2 CLI requirements
 - User should be able to enable and disable asymmetric PFC mode on the interfaces.
 - User should be able to query configured on the interfaces asymmetric PFC mode.
@@ -94,10 +93,7 @@ Example of "PORT" table output after adding new "pfc_asym" attribute:
 ## 2.2 Orchestration Agent
 ### 2.2.1 PortsOrch
 "PortsOrch" should be updated in order to handle new "pfc_asym" attribute.
-
-After setting of "pfc_asym" attributes "PortsOrch" should restart PFC_WD (if it is started) in order to force PFC_WD to pull the changes of PFC configuration.
-Also "PortsOrch" should provide public API to get "pfc_asym" value (it is needed by PFC_WD).
-
+Also "PortsOrch" should provide public API to set PFC values according to configured asymmetric mode (it is needed by PFC_WD).
 
 **When "pfc_asym" attribute is set to "on", orchagent should do the following:**
 - Set PFC mode attribute to the "SEPARATE" value:
@@ -126,7 +122,7 @@ Also "PortsOrch" should provide public API to get "pfc_asym" value (it is needed
 	SAI_PORT_ATTR_PRIORITY_FLOW_CONTROL = <bit_vector>
 	```
 ### 2.2.2 PfcwdOrch
-"PortsOrch" should be updated in order to handle setting of PFC priorities according to the asymmetric mode (PFC priorities should be set in the same way like it is described in paragraph 2.2.1).
+"PfcwdOrch" should be updated in order to handle setting of PFC priorities according to the asymmetric mode, to do so it should use "PortsOrch" API for setting PFC values.
 ## 2.3 CLI
 New "pfc" utility script should be implement in "sonic-utilities" in order to configure and display asymmetric pfc related information.
 ### 2.3.1 PFC utility help output
@@ -148,8 +144,8 @@ Commands:
 #### 2.3.2.2  Alias
 Global "config" command should be extended in order to add "pfc" alias to the PFC utility.
 ```
-# config pfc ?
-Usage: config pfc [OPTIONS] COMMAND [ARGS]...
+# config interface pfc ?
+Usage: config interface pfc [OPTIONS] COMMAND [ARGS]...
 
   PFC related configuration.
 
@@ -161,7 +157,7 @@ Commands:
 ```
 ### 2.3.3 PFC utility show mode
 #### 2.3.3.1 Syntax
-```pfc show asymmetric```
+```pfc show asymmetric [<interface_name>]```
 #### 2.3.3.2 Output example
 ```
 # pfc show asymmetric
@@ -175,7 +171,7 @@ Commands:
 #### 2.3.3.3  Alias
 Global "show" command should be extended in order to add "pfc" alias to the PFC utility.
 ```
-Usage: show pfc [OPTIONS] COMMAND [ARGS]...
+Usage: show interfaces pfc status [OPTIONS] COMMAND [ARGS]...
 
   Show PFC related information.
 
@@ -189,6 +185,3 @@ Commands:
 ## 3.1 Asymmetric PFC
 ![](https://github.com/volodymyrsamotiy/SONiC/raw/gh-pages/images/pfc_asym.png)
 # 4 Open Questions
-- According to requirements asymmetric PFC should enable "PFC_TX" for **ALL** priorities, but should we support setting of different priority lists?
-- PFC configuration is port attribute, so current design handles setting of asymmetric PFC via "PortsOrch".
-  Should we consider option to set asymmetric PFC via "QosOrch" instead of "PortsOrch"?
