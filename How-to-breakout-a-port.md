@@ -57,6 +57,9 @@ The ports' attribute configuration can be done as for any other non breakout por
 * In config_db.json configuration file
 * Using Linux CLI commands or SONiC CLI commands (depends on what is available per attribute)
 
+# Mellanox platforms cable breakout options
+For more information about Mellanox platform cable breakout (splitting) options please check http://www.mellanox.com/related-docs/user_manuals/1U_HW_UM_SN2000_Switch_Family.pdf and search for 'Splitting Options'.
+ 
 # Useful Links
 * https://github.com/Azure/SONiC/wiki/Port-Breakout-and-Speed-Requirements 
 * https://github.com/Azure/SONiC/wiki/Port-Breakout-High-Level-Design
