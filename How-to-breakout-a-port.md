@@ -61,7 +61,7 @@ The ports' attribute configuration can be done as for any other non breakout por
 # Mellanox platforms cable breakout options
 For more information about Mellanox platforms please check http://www.mellanox.com/related-docs/user_manuals/1U_HW_UM_SN2000_Switch_Family.pdf and search for 'Splitting Options'.
 
-**NOTE:** In some platforms when splitting a port to 4, it can only be done on odd ports (1,3 etc) and the adjacent even port will be disabled.  
+**NOTE:** In some platforms when splitting a port to 4, it can only be done on odd ports (1,3 etc) and the adjacent even port will be disabled. In these cases, the adjacent even port **must** be removed from the port_config.ini.
  
 # Useful Links
 * https://github.com/Azure/SONiC/wiki/Port-Breakout-and-Speed-Requirements 
