@@ -13,7 +13,7 @@ Example of supported split options:
 # Configuration
 Port breakout can be configured only in port_config.ini configuration file
 * SWSS creates ports according to the described ports in this file
-* If not all ports are specified in the file, they will not be created
+* Only ports that are specified in the file will be created
 
 Example of port_config.ini:
 ```
@@ -27,6 +27,7 @@ Ethernet0      0,1,2,3
 ## Speed column
 * For non breakout cables speed is not required. It will use the default per platform. In the above example 100G will be used as speed is not provided. 
 * For breakout cables speed is mandatory. If not available, ports will not be created
+* Speed is in MB such as 100000 stands for 100G
 
 ## How to breakout a port?
 To breakout a port (e.g. Ethernet0) into 2 ports just need to:
@@ -48,8 +49,8 @@ Ethernet1      2,3           50000
 
 ### How to apply changes in port_config.ini?
 The following options are valid:
-* Load Minigraph by executing ‘config load_minigraph’, which will create new config_db.json based on the Minigraph and port_config.ini
-* Align config_db json with the changes done in port_config.ini and reload the configuration by executing ‘config reload‘. 
+* Align and Load Minigraph by executing ‘sudo config load_minigraph’, which will create new config_db.json based on the Minigraph and port_config.ini
+* Align config_db json with the changes done in port_config.ini and reload the configuration by executing ‘sudo config reload‘. 
 
 Once configuration is completed, defaults port’s attributes are used. For example MTU, speed and admin mode. In case non-default values are required need to configure for each (sub)ports. 
 The ports' attribute configuration can be done as for any other non breakout port
@@ -58,7 +59,9 @@ The ports' attribute configuration can be done as for any other non breakout por
 * Using Linux CLI commands or SONiC CLI commands (depends on what is available per attribute)
 
 # Mellanox platforms cable breakout options
-For more information about Mellanox platform cable breakout (splitting) options please check http://www.mellanox.com/related-docs/user_manuals/1U_HW_UM_SN2000_Switch_Family.pdf and search for 'Splitting Options'.
+For more information about Mellanox platforms please check http://www.mellanox.com/related-docs/user_manuals/1U_HW_UM_SN2000_Switch_Family.pdf and search for 'Splitting Options'.
+
+**NOTE:** In some platforms when splitting a port to 4, it can only be done on odd ports (1,3 etc) and the adjacent even port will be disabled.  
  
 # Useful Links
 * https://github.com/Azure/SONiC/wiki/Port-Breakout-and-Speed-Requirements 
