@@ -1,7 +1,10 @@
 # Overview
 
-Port attributes such as speed, mtu and admin state can be configured in different ways. Some of them available via configuration files while others can be set via SONiC CLI or Linux CLI.
+Port attributes such as speed, MTU and admin state can be configured in different ways. Init configuration is generated from different configuration file mingraph.xml, port_config.ini and saved in a config_db.json.  All can be dynamically set via SONiC CLI or Linux CLI.
 
+The port's attributes are set for each physical port regardless if the port is a member of of port channel or not.
+As can seen in the config_db.json file the port channel configuration only specifies the members and not the attributes. It is commonly assumed that the same port's attribute configuration should be applied for all members.
+ 
 # Port init configuration
 The port init configuration is specified in the following files
 * ‘/etc/sonic/minigraph.xml’ -  
