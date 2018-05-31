@@ -39,7 +39,7 @@ Example of port config in config_db.json:
         "Ethernet0": {
         "lanes": "0",
         "speed": "25000",
-        "alias": "Ethernet0"
+        "alias": "Ethernet0",
         "mtu"  : "1500"
     },
 ...
