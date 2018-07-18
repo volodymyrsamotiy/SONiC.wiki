@@ -1,4 +1,4 @@
-# Asymmetric PFC test plan
+# Asymmetric PFC Test Plan
 
 * [Overview](#Overview)
    * [Scope](#Scope)
