@@ -64,7 +64,7 @@ The following scaling numbers should be supported
 
 ## Remove VNET
 
-Remove flow is almost the same a for the current BITMAP VNET implementation, it is simple one and just removes SAI objects in reverse order to how they were created.
+Remove flow is almost the same as for the current BITMAP VNET implementation, it is simple one and just removes SAI objects in reverse order to how they were created.
 
 ## Create VNET Interface
 
@@ -97,7 +97,7 @@ Remove flow is almost the same a for the current BITMAP VNET implementation, it 
 
 ## Remove VNET Interface
 
-Remove flow is almost the same a for the current BITMAP VNET implementation, it is simple one and just removes SAI objects in reverse order to how they were created.
+Remove flow is almost the same as for the current BITMAP VNET implementation, it is simple one and just removes SAI objects in reverse order to how they were created.
 
 ## Create Local VNET Route
 
@@ -135,7 +135,7 @@ nexthop
 
 ## Remove Local VNET Route
 
-Remove flow is almost the same a for the current BITMAP VNET implementation, it is simple one and just removes SAI objects in reverse order to how they were created.
+Remove flow is almost the same as for the current BITMAP VNET implementation, it is simple one and just removes SAI objects in reverse order to how they were created.
 
 ## Create Tunnel VNET Route
 
@@ -172,4 +172,4 @@ Remove flow is almost the same a for the current BITMAP VNET implementation, it 
 
 ## Remove Tunnel VNET Route
 
-Remove flow is almost the same a for the current BITMAP VNET implementation, it is simple one and just removes SAI objects in reverse order to how they were created.
+Remove flow is almost the same as for the current BITMAP VNET implementation, it is simple one and just removes SAI objects in reverse order to how they were created.
