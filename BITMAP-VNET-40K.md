@@ -129,7 +129,7 @@ nexthop
 | SAI_TABLE_BITMAP_ROUTER_ENTRY_ATTR_DST_IP_KEY          | pfx              |
 
 
-#### If (peerBitmap has mor than 1 bit set) then need to set yet another attr (SAI team to define)
+If peerBitmap has more than 1 bit set then need to set one more attribute
 
 | ID                                           | Value   |
 |----------------------------------------------|---------|
