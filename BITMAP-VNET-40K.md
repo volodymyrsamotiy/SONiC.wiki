@@ -60,7 +60,9 @@ The following scaling numbers should be supported
 | SAI_TABLE_BITMAP_CLASSIFICATION_ENTRY_ATTR_ACTION          | SAI_TABLE_BITMAP_CLASSIFICATION_ENTRY_ACTION_SET_METADATA |
 | SAI_TABLE_BITMAP_CLASSIFICATION_ENTRY_ATTR_IN_RIF_METADATA | vnet_id_                                                  |
 
-#### Tunnel mapping for VRF to VNI (like bridge to VNI)
+#### Create tunnel mapping
+
+Use "createVxlanTunnelMap" API from "vxlanorch" for VRF to VNI mapping
 
 ## Remove VNET
 
@@ -73,6 +75,8 @@ Remove flow is almost the same as for the current BITMAP VNET implementation, it
 ### SAI APIs and Attributes
 
 #### create_router_interface
+
+(VLAN RIF is taken as an example to show SAI attributes)
 
 | ID                                           | Value                                                            |
 |----------------------------------------------|------------------------------------------------------------------|
@@ -91,9 +95,7 @@ Remove flow is almost the same as for the current BITMAP VNET implementation, it
 
 #### create_table_bitmap_router_entry
 
-| ID                                 | Value                     |
-|------------------------------------|---------------------------|
-|                                    |                           |
+Same as for the "Create Local VNET Route" route
 
 ## Remove VNET Interface
 
@@ -129,9 +131,9 @@ nexthop
 
 #### If (peerBitmap has mor than 1 bit set) then need to set yet another attr (SAI team to define)
 
-| ID                                 | Value                     |
-|------------------------------------|---------------------------|
-|                                    |                           |
+| ID                                           | Value   |
+|----------------------------------------------|---------|
+| SAI_TABLE_BITMAP_ROUTER_ENTRY_ATTR_VNET_HINT | vnet_id |
 
 ## Remove Local VNET Route
 
