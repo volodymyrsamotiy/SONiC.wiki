@@ -62,7 +62,7 @@ The following scaling numbers should be supported
 
 #### Create tunnel mapping
 
-Use "createVxlanTunnelMap" API from "vxlanorch" for VRF to VNI mapping
+Use "createVxlanTunnelMap" API from "vxlanorch" for VRF to VNI mapping (MAP_T::VRID_TO_VNI, MAP_T::VNI_TO_VRID).
 
 ## Remove VNET
 
