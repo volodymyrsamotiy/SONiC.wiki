@@ -141,7 +141,7 @@ Remove flow is almost the same as for the current BITMAP VNET implementation, it
 
 ## Create Tunnel VNET Route
 
-![](https://github.com/volodymyrsamotiy/SONiC/raw/vnet/images/vxlan_hld/vnet_bitmap_local_route_create.png)
+![](https://github.com/volodymyrsamotiy/SONiC/raw/vnet/images/vxlan_hld/vnet_bitmap_tunnell_route_create.png)
 
 ### SAI APIs and Attributes
 
