@@ -30,10 +30,11 @@ The following scaling numbers should be supported
 
 #### create_table_bitmap_classification_entry
 
-| ID                                                         | Value                                                     |
-|------------------------------------------------------------|-----------------------------------------------------------|
-| SAI_TABLE_BITMAP_CLASSIFICATION_ENTRY_ATTR_ACTION          | SAI_TABLE_BITMAP_CLASSIFICATION_ENTRY_ACTION_SET_METADATA |
-| SAI_TABLE_BITMAP_CLASSIFICATION_ENTRY_ATTR_IN_RIF_METADATA | vnet_id_                                                  |
+| ID                                                               | Value                                                     |
+|----------------------------------------------------------------|-------------------------------------------------------|
+| SAI_TABLE_BITMAP_CLASSIFICATION_ENTRY_ATTR_ACTION              | TABLE_BITMAP_CLASSIFICATION_ENTRY_ACTION_SET_METADATA |
+| SAI_TABLE_BITMAP_CLASSIFICATION_ENTRY_ATTR_IN_RIF_METADATA     | vnet_id                                               |
+| SAI_TABLE_BITMAP_CLASSIFICATION_ENTRY_ATTR_VIRTUAL_ROUTER_ID_KEY | vrf_id                                              |
 
 #### Create tunnel mapping
 
@@ -84,31 +85,25 @@ Remove flow is almost the same as for the current BITMAP VNET implementation, it
 
 #### create_table_bitmap_router_entry
 
-subnet
+If it is subnet route
 | ID                                                  | Value                                         |
 |-----------------------------------------------------|-----------------------------------------------|
 | SAI_TABLE_BITMAP_ROUTER_ENTRY_ATTR_ACTION           | SAI_TABLE_BITMAP_ROUTER_ENTRY_ACTION_TO_LOCAL |
 | SAI_TABLE_BITMAP_ROUTER_ENTRY_ATTR_ROUTER_INTERFACE | port.m_rif_id                                 |
 
-nexthop
-| ID                                              | Value                                           |
-|-------------------------------------------------|-------------------------------------------------|
-| SAI_TABLE_BITMAP_ROUTER_ENTRY_ATTR_ACTION       | SAI_TABLE_BITMAP_ROUTER_ENTRY_ACTION_TO_NEXTHOP |
-| SAI_TABLE_BITMAP_ROUTER_ENTRY_ATTR_NEXT_HOP     | nh_id                                           |
-| SAI_TABLE_BITMAP_ROUTER_ENTRY_ATTR_TUNNEL_INDEX | 0                                               |
+If it is nexthop route
+| ID                                          | Value                                           |
+|---------------------------------------------|-------------------------------------------------|
+| SAI_TABLE_BITMAP_ROUTER_ENTRY_ATTR_ACTION   | SAI_TABLE_BITMAP_ROUTER_ENTRY_ACTION_TO_NEXTHOP |
+| SAI_TABLE_BITMAP_ROUTER_ENTRY_ATTR_NEXT_HOP | nh_id                                           |
 
-| ID                                                     | Value            |
-|--------------------------------------------------------|------------------|
-| SAI_TABLE_BITMAP_ROUTER_ENTRY_ATTR_PRIORITY            | routeInfo.offset |
-| SAI_TABLE_BITMAP_ROUTER_ENTRY_ATTR_IN_RIF_METADATA_KEY | peerBitmap       |
-| SAI_TABLE_BITMAP_ROUTER_ENTRY_ATTR_DST_IP_KEY          | pfx              |
-
-
-If peerBitmap has more than 1 bit set then need to set one more attribute
-
-| ID                                           | Value   |
-|----------------------------------------------|---------|
-| SAI_TABLE_BITMAP_ROUTER_ENTRY_ATTR_VNET_HINT | vnet_id |
+| ID                                                      | Value            |
+|---------------------------------------------------------|------------------|
+| SAI_TABLE_BITMAP_ROUTER_ENTRY_ATTR_PRIORITY             | routeInfo.offset |
+| SAI_TABLE_BITMAP_ROUTER_ENTRY_ATTR_IN_RIF_METADATA_KEY  | 0                |
+| SAI_TABLE_BITMAP_ROUTER_ENTRY_ATTR_IN_RIF_METADATA_MASK | ~peerBitmap      |
+| SAI_TABLE_BITMAP_ROUTER_ENTRY_ATTR_DST_IP_KEY           | pfx              |
+| SAI_TABLE_BITMAP_ROUTER_ENTRY_ATTR_SRC_VNET_ID          | vnet_id          |
 
 ## Remove Local VNET Route
 
@@ -122,21 +117,24 @@ Remove flow is almost the same as for the current BITMAP VNET implementation, it
 
 #### create_next_hop
 
-| ID                                    | Value                          |
-|---------------------------------------|--------------------------------|
-| SAI_NEXT_HOP_ATTR_TYPE                | SAI_NEXT_HOP_TYPE_TUNNEL_ENCAP |
-| SAI_NEXT_HOP_ATTR_TUNNEL_ID           | tunnel id                      |
+| ID                           | Value                          |
+|------------------------------|--------------------------------|
+| SAI_NEXT_HOP_ATTR_TYPE       | SAI_NEXT_HOP_TYPE_TUNNEL_ENCAP |
+| SAI_NEXT_HOP_ATTR_TUNNEL_ID  | tunnel id                      |
+| SAI_NEXT_HOP_ATTR_TUNNEL_VNI | vni                            |
+| SAI_NEXT_HOP_ATTR_TUNNEL_MAC | mac                            |
 
 #### create_table_bitmap_router_entry
 
-| ID                                                     | Value                                           |
-|--------------------------------------------------------|-------------------------------------------------|
-| SAI_TABLE_BITMAP_ROUTER_ENTRY_ATTR_ACTION              | SAI_TABLE_BITMAP_ROUTER_ENTRY_ACTION_TO_NEXTHOP |
-| SAI_TABLE_BITMAP_ROUTER_ENTRY_ATTR_PRIORITY            | tunnelRouteInfo.offset                          |
-| SAI_TABLE_BITMAP_ROUTER_ENTRY_ATTR_IN_RIF_METADATA_KEY | peerBitmap                                      |
-| SAI_TABLE_BITMAP_ROUTER_ENTRY_ATTR_DST_IP_KEY          | pfx                                             |
-| SAI_TABLE_BITMAP_ROUTER_ENTRY_ATTR_NEXT_HOP            | tunnelRouteInfo.nexthopId                       |
-| SAI_TABLE_BITMAP_ROUTER_ENTRY_ATTR_TUNNEL_INDEX        | tunnelIndex                                     |
+| ID                                                      | Value                                           |
+|---------------------------------------------------------|-------------------------------------------------|
+| SAI_TABLE_BITMAP_ROUTER_ENTRY_ATTR_ACTION               | SAI_TABLE_BITMAP_ROUTER_ENTRY_ACTION_TO_NEXTHOP |
+| SAI_TABLE_BITMAP_ROUTER_ENTRY_ATTR_PRIORITY             | tunnelRouteInfo.offset                          |
+| SAI_TABLE_BITMAP_ROUTER_ENTRY_ATTR_IN_RIF_METADATA_KEY  | 0                                               |
+| SAI_TABLE_BITMAP_ROUTER_ENTRY_ATTR_IN_RIF_METADATA_MASK | ~peerBitmap                                     |
+| SAI_TABLE_BITMAP_ROUTER_ENTRY_ATTR_DST_IP_KEY           | pfx                                             |
+| SAI_TABLE_BITMAP_ROUTER_ENTRY_ATTR_NEXT_HOP             | tunnelRouteInfo.nexthopId                       |
+| SAI_TABLE_BITMAP_ROUTER_ENTRY_ATTR_TUNNEL_INDEX         | tunnelIndex                                     |
 
 ## Remove Tunnel VNET Route
 
