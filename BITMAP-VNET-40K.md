@@ -52,7 +52,7 @@ Remove flow is almost the same as for the current BITMAP VNET implementation, it
 
 #### create_router_interface
 
-(VLAN RIF is taken as an example to show SAI attributes)
+(RIF is createad by intfsorch and VLAN RIF is taken as an example just to show SAI attributes)
 
 | ID                                           | Value                                                            |
 |----------------------------------------------|------------------------------------------------------------------|
