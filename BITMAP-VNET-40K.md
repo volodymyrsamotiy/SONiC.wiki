@@ -18,7 +18,7 @@ The following scaling numbers should be supported
 
 ## Create VNET
 
-![](https://github.com/volodymyrsamotiy/SONiC/raw/vnet/images/vxlan_hld/vnet_bitmap_create.png)
+![](https://github.com/volodymyrsamotiy/SONiC/raw/vnet/images/vxlan_hld/vnet_bitmap_create_new.png)
 
 ### SAI APIs and Attributes
 
@@ -27,31 +27,6 @@ The following scaling numbers should be supported
 | ID                                      | Value                                                   |
 |-----------------------------------------|---------------------------------------------------------|
 | SAI_VIRTUAL_ROUTER_ATTR_SRC_MAC_ADDRESS | memcpy(attr.value.mac, mac.getMac(), sizeof(sai_mac_t)) |
-
-#### create_bridge
-
-| ID                   | Value              |
-|----------------------|--------------------|
-| SAI_BRIDGE_ATTR_TYPE | SAI_BRIDGE_TYPE_1D |
-
-#### create_router_interface
-
-| ID                                          | Value                                                            |
-|---------------------------------------------|------------------------------------------------------------------|
-| SAI_ROUTER_INTERFACE_ATTR_VIRTUAL_ROUTER_ID | gVirtualRouterId                                                 |
-| SAI_ROUTER_INTERFACE_ATTR_SRC_MAC_ADDRESS   | memcpy(attr.value.mac, gMacAddress.getMac(), sizeof(sai_mac_t)); | 
-| SAI_ROUTER_INTERFACE_ATTR_TYPE              | SAI_ROUTER_INTERFACE_TYPE_BRIDGE                                 |
-| SAI_ROUTER_INTERFACE_ATTR_BRIDGE_ID         | info.bridge_id                                                   |
-| SAI_ROUTER_INTERFACE_ATTR_MTU               | VNET_BITMAP_RIF_MTU                                              |
-
-#### create_bridge_port
-
-| ID                                     | Value                                     |
-|----------------------------------------|-------------------------------------------|
-| SAI_BRIDGE_PORT_ATTR_TYPE              | SAI_BRIDGE_PORT_TYPE_1D_ROUTER            |
-| SAI_BRIDGE_PORT_ATTR_RIF_ID            | info.rif_id                               |
-| SAI_BRIDGE_PORT_ATTR_BRIDGE_ID         | info.bridge_id                            |
-| SAI_BRIDGE_PORT_ATTR_FDB_LEARNING_MODE | SAI_BRIDGE_PORT_FDB_LEARNING_MODE_DISABLE |
 
 #### create_table_bitmap_classification_entry
 
@@ -141,25 +116,16 @@ Remove flow is almost the same as for the current BITMAP VNET implementation, it
 
 ## Create Tunnel VNET Route
 
-![](https://github.com/volodymyrsamotiy/SONiC/raw/vnet/images/vxlan_hld/vnet_bitmap_tunnel_route_create.png)
+![](https://github.com/volodymyrsamotiy/SONiC/raw/vnet/images/vxlan_hld/vnet_bitmap_tunnel_route_create_new.png)
 
 ### SAI APIs and Attributes
 
-#### create_fdb_entry
-
-| ID                                | Value                     |
-|-----------------------------------|---------------------------|
-| SAI_FDB_ENTRY_ATTR_TYPE           | SAI_FDB_ENTRY_TYPE_STATIC |
-| SAI_FDB_ENTRY_ATTR_BRIDGE_PORT_ID | bInfo.bridge_port_rif_id  |
-| SAI_FDB_ENTRY_ATTR_PACKET_ACTION  | SAI_PACKET_ACTION_FORWARD |
-
 #### create_next_hop
 
-| ID                                    | Value                |
-|---------------------------------------|----------------------|
-| SAI_NEXT_HOP_ATTR_TYPE                | SAI_NEXT_HOP_TYPE_IP |
-| SAI_NEXT_HOP_ATTR_IP                  | underlay_rif_addr    |
-| SAI_NEXT_HOP_ATTR_ROUTER_INTERFACE_ID | underlay_rif_id      |
+| ID                                    | Value                          |
+|---------------------------------------|--------------------------------|
+| SAI_NEXT_HOP_ATTR_TYPE                | SAI_NEXT_HOP_TYPE_TUNNEL_ENCAP |
+| SAI_NEXT_HOP_ATTR_TUNNEL_ID           | tunnel id                      |
 
 #### create_table_bitmap_router_entry
 
