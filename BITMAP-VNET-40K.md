@@ -123,6 +123,7 @@ Remove flow is almost the same as for the current BITMAP VNET implementation, it
 | SAI_NEXT_HOP_ATTR_TUNNEL_ID  | tunnel id                      |
 | SAI_NEXT_HOP_ATTR_TUNNEL_VNI | vni                            |
 | SAI_NEXT_HOP_ATTR_TUNNEL_MAC | mac                            |
+| SAI_NEXT_HOP_ATTR_IP         | destination IP                 |
 
 #### create_table_bitmap_router_entry
 
